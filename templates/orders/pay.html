@@ -8,7 +8,15 @@
   <h1 class="page-title">Pagamento</h1>
   <p>Pedido <strong>{{ order.code }}</strong> · Total <strong>{{ order.total|brl }}</strong></p>
 
-  {% if method == "pix" %}
+  {% if demo_payments %}
+  <section class="card-box stack demo-box">
+    <h2>Pagamento simulado ({{ order.get_payment_method_display|default:"Pix" }})</h2>
+    <p>Esta é uma loja demonstrativa. Aqui o cliente veria o {% if method == "pix" %}QR Code do Pix{% elif method == "boleto" %}boleto{% else %}formulário do cartão{% endif %} gerado pelo Mercado Pago.</p>
+    <p class="muted">Clique abaixo para simular a confirmação do pagamento. Nenhum valor é cobrado.</p>
+    <form method="post" action="{% url 'orders:demo_payment' order.code %}">{% csrf_token %}<button class="btn" type="submit">Simular pagamento aprovado</button></form>
+  </section>
+
+  {% elif method == "pix" %}
   <section class="card-box stack">
     {% if order.payment_data.qr_code %}
       <h2>Pague com Pix</h2>

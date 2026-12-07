@@ -164,3 +164,50 @@ class WebhookTests(TestCase):
     def test_without_secret_in_production_is_forbidden(self):
         response = self.client.post(f"{self.url}?data.id=1&type=payment", data="{}", content_type="application/json")
         self.assertEqual(response.status_code, 403)
+
+
+@override_settings(DEMO_MODE=True, DEMO_PAYMENTS=True)
+class DemoModeTests(TestCase):
+    def setUp(self):
+        self.order, self.product = make_order()
+        self.client.force_login(self.order.customer)
+
+    def test_banner_is_shown(self):
+        self.assertContains(self.client.get("/"), "Loja demonstrativa")
+
+    def test_pay_page_offers_simulation(self):
+        response = self.client.get(reverse("orders:pay", args=[self.order.code]))
+        self.assertContains(response, "Simular pagamento aprovado")
+
+    def test_simulated_payment_marks_paid_and_sends_email(self):
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(reverse("orders:demo_payment", args=[self.order.code]))
+        self.assertRedirects(response, reverse("orders:detail", args=[self.order.code]))
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.PAID)
+        self.assertTrue(self.order.payment_id.startswith(services.DEMO_PREFIX))
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_simulation_only_for_owner(self):
+        other = User.objects.create_user(email="outro@example.com", password="x")
+        self.client.force_login(other)
+        response = self.client.post(reverse("orders:demo_payment", args=[self.order.code]))
+        self.assertEqual(response.status_code, 404)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.PENDING_PAYMENT)
+
+    def test_simulated_refund_needs_no_gateway(self):
+        services.demo_approve(self.order)
+        self.order.refresh_from_db()
+        services.refund(self.order)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.payment_status, "refunded")
+
+
+class DemoModeOffTests(TestCase):
+    def test_simulation_is_404_without_demo_mode(self):
+        order, _ = make_order()
+        self.client.force_login(order.customer)
+        response = self.client.post(reverse("orders:demo_payment", args=[order.code]))
+        self.assertEqual(response.status_code, 404)
+        self.assertNotContains(self.client.get("/"), "Loja demonstrativa")

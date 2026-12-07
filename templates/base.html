@@ -21,6 +21,12 @@
 <body>
   <a class="skip" href="#conteudo">Ir para o conteúdo</a>
 
+  {% if DEMO_MODE %}
+  <div class="demo-banner" role="note">
+    <strong>Loja demonstrativa.</strong> Projeto de portfólio: nenhum pedido é real e nada é cobrado. Não use dados verdadeiros.
+  </div>
+  {% endif %}
+
   <header class="header">
     <div class="container header__row">
       <a class="logo" href="{% url 'catalog:home' %}">{{ STORE_NAME }}</a>

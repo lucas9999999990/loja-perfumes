@@ -247,9 +247,28 @@ def cancel_pending_payment(order):
             log.warning("Não foi possível cancelar o pagamento %s no Mercado Pago", order.payment_id)
 
 
+DEMO_PREFIX = "DEMO-"
+
+
+def demo_approve(order):
+    """Modo demonstração: aprova o pedido sem cobrança, pelo mesmo caminho de um pagamento real."""
+    if not settings.DEMO_PAYMENTS:
+        raise order_services.OrderError("Pagamento simulado desativado.")
+    with transaction.atomic():
+        order = _lock(order)
+        if order.status != S.PENDING_PAYMENT:
+            raise order_services.OrderError("Este pedido não aceita mais pagamento.")
+        return order_services.mark_paid(
+            order, payment_id=DEMO_PREFIX + secrets.token_hex(4).upper(), payment_status="approved"
+        )
+
+
 def refund(order):
     if not order.payment_id:
         raise order_services.OrderError("Pedido sem pagamento registrado.")
+    if order.payment_id.startswith(DEMO_PREFIX):
+        Order.objects.filter(pk=order.pk).update(payment_status="refunded")
+        return
     try:
         client.refund_payment(order.payment_id, f"{order.code}:refund")
     except MercadoPagoError as exc:

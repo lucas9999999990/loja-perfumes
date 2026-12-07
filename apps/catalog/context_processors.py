@@ -10,4 +10,5 @@ def store(request):
         "STORE_CNPJ": settings.STORE_CNPJ,
         "STORE_CONTACT_EMAIL": settings.STORE_CONTACT_EMAIL,
         "STORE_WHATSAPP": settings.STORE_WHATSAPP,
+        "DEMO_MODE": settings.DEMO_MODE,
     }

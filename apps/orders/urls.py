@@ -11,6 +11,7 @@ urlpatterns = [
     path("pedidos/<str:code>/pagar/", views.pay, name="pay"),
     path("pedidos/<str:code>/pagar/<str:method>/", views.start_payment, name="start_payment"),
     path("pedidos/<str:code>/cartao/", views.card_payment, name="card_payment"),
+    path("pedidos/<str:code>/simular-pagamento/", views.demo_payment, name="demo_payment"),
     path("pedidos/<str:code>/status/", views.status, name="status"),
     path("pedidos/<str:code>/cancelar/", views.cancel, name="cancel"),
 ]

@@ -183,6 +183,12 @@ MERCADOPAGO_WEBHOOK_SECRET = env("MERCADOPAGO_WEBHOOK_SECRET", "")
 PIX_EXPIRATION_MINUTES = int(env("PIX_EXPIRATION_MINUTES", 30))
 BOLETO_EXPIRATION_DAYS = int(env("BOLETO_EXPIRATION_DAYS", 3))
 
+# --- Modo demonstração (portfólio) ---------------------------------------------
+# Mostra um aviso em todas as páginas. Sem credenciais do Mercado Pago, troca o
+# pagamento por um botão que simula a aprovação (nenhuma cobrança real).
+DEMO_MODE = env_bool("DEMO_MODE", False)
+DEMO_PAYMENTS = DEMO_MODE and not MERCADOPAGO_ACCESS_TOKEN
+
 # --- Melhor Envio -------------------------------------------------------------
 MELHOR_ENVIO_TOKEN = env("MELHOR_ENVIO_TOKEN", "")
 MELHOR_ENVIO_SANDBOX = env_bool("MELHOR_ENVIO_SANDBOX", True)

@@ -101,7 +101,7 @@ def _place_order(request, cart, lines, addresses):
 
     cart.clear()
     emails.send_order_email(order, "created")
-    if method in ("pix", "boleto"):
+    if method in ("pix", "boleto") and not settings.DEMO_PAYMENTS:
         try:
             payment_services.start_ticket(order, method)
         except (MercadoPagoError, services.OrderError) as exc:
@@ -165,8 +165,24 @@ def pay(request, code):
             "pay_config": _page_config(request, order),
             "card_ready": bool(settings.MERCADOPAGO_PUBLIC_KEY),
             "last_error": last_error,
+            "demo_payments": settings.DEMO_PAYMENTS,
         },
     )
+
+
+@login_required
+@require_POST
+def demo_payment(request, code):
+    order = _own_order(request, code)
+    if not settings.DEMO_PAYMENTS:
+        raise Http404
+    try:
+        payment_services.demo_approve(order)
+    except services.OrderError as exc:
+        messages.error(request, str(exc))
+        return redirect("orders:detail", code=code)
+    messages.success(request, "Pagamento simulado aprovado. Nenhum valor foi cobrado.")
+    return redirect("orders:detail", code=code)
 
 
 @login_required
