@@ -77,6 +77,10 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+# Sem cron (ex.: PythonAnywhere gratuito), expira pedidos vencidos durante as visitas.
+if env_bool("EXPIRE_ORDERS_ON_REQUEST", False):
+    MIDDLEWARE.append("apps.orders.middleware.ExpireOrdersMiddleware")
+
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"

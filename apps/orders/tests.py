@@ -103,3 +103,28 @@ class OrderServiceTests(TestCase):
         services.mark_shipped(order, "BR123456789BR")
         with self.assertRaises(services.OrderError):
             services.release_order(order)
+
+
+class ExpireOrdersMiddlewareTests(TestCase):
+    def test_visit_expires_overdue_order_once_per_interval(self):
+        from django.core.cache import cache
+        from django.test import RequestFactory
+
+        from apps.payments.tests import make_order
+
+        from .middleware import ExpireOrdersMiddleware
+
+        cache.clear()
+        order, product = make_order()
+        Order.objects.filter(pk=order.pk).update(expires_at=timezone.now() - timedelta(minutes=1))
+        middleware = ExpireOrdersMiddleware(lambda request: "ok")
+
+        self.assertEqual(middleware(RequestFactory().get("/")), "ok")
+        order.refresh_from_db()
+        product.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.EXPIRED)
+        self.assertEqual(product.stock, 5)
+
+        # Dentro do intervalo, não roda de novo: a trava continua no cache.
+        self.assertFalse(cache.add("orders:expire-pending", 1, 300))
+        cache.clear()

@@ -9,7 +9,7 @@ from apps.customers.models import Address, User
 from apps.orders.models import Order
 
 
-@override_settings(SHIPPING_FAKE=True, MERCADOPAGO_ACCESS_TOKEN="test", SITE_URL="https://loja.example.com")
+@override_settings(DEMO_MODE=False, DEMO_PAYMENTS=False, SHIPPING_FAKE=True, MERCADOPAGO_ACCESS_TOKEN="test", SITE_URL="https://loja.example.com")
 class CheckoutTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(email="c@example.com", password="x", first_name="Ana", last_name="Lima", cpf="52998224725")

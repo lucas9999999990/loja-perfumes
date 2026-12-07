@@ -204,6 +204,7 @@ class DemoModeTests(TestCase):
         self.assertEqual(self.order.payment_status, "refunded")
 
 
+@override_settings(DEMO_MODE=False, DEMO_PAYMENTS=False)
 class DemoModeOffTests(TestCase):
     def test_simulation_is_404_without_demo_mode(self):
         order, _ = make_order()

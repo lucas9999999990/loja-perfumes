@@ -1,21 +1,62 @@
-# Loja de perfumes importados (Django)
+# Perfumaria: loja virtual em Django
 
-Loja virtual feita do zero, sem plataformas prontas: catálogo, carrinho, cadastro de clientes, checkout,
-pagamento (Mercado Pago: Pix, cartão e boleto), frete (Melhor Envio), painel administrativo, e-mails e deploy.
+Loja virtual completa feita do zero, sem plataformas prontas: catálogo, carrinho, contas de cliente,
+checkout com frete calculado, pagamento (Pix, cartão e boleto pelo Mercado Pago), painel administrativo
+com controle de estoque, e-mails transacionais e deploy.
 
-## O que tem
+> **Projeto de portfólio.** A loja publicada roda em modo demonstração: nenhum pedido é real e nada é cobrado.
 
-| Área | O que faz |
+## Demonstração
+
+**https://lucas061.pythonanywhere.com**
+
+| Acesso | Login | Senha |
+|---|---|---|
+| Loja (cliente) | crie uma conta em *Entrar → Cadastre-se* | a sua |
+| Painel (somente leitura) | `avaliador@demo.com` | `Avaliar-e9ZGIo` |
+
+Painel: https://lucas061.pythonanywhere.com/painel/
+
+Para ver o fluxo completo: crie uma conta (o CPF precisa ser válido; `529.982.247-25` é um CPF de teste),
+cadastre um endereço, coloque um perfume no carrinho, finalize o pedido e clique em
+**Simular pagamento aprovado**. O pedido muda para *Pago* pelo mesmo caminho de um pagamento real.
+
+Na versão publicada, o frete usa valores fixos de teste, porque o plano gratuito da hospedagem bloqueia
+APIs externas. Rodando localmente com um token do Melhor Envio, a cotação vem em tempo real.
+
+## Destaques técnicos
+
+- **Frete recalculado no servidor.** O valor que chega do navegador nunca é usado: ao fechar o pedido,
+  o frete é cotado de novo no Melhor Envio com peso, medidas e valor declarado de cada item.
+- **Estoque sem venda duplicada.** O estoque é reservado na criação do pedido, com bloqueio de linha
+  (`select_for_update`), e devolvido quando o pedido é cancelado ou expira. Toda movimentação fica num
+  histórico somente leitura, que serve de auditoria.
+- **Pagamentos conciliados com segurança:**
+  - o webhook do Mercado Pago tem a assinatura validada (HMAC-SHA256);
+  - cada cobrança vai com chave de idempotência;
+  - um pagamento com valor menor que o do pedido não o marca como pago;
+  - um pagamento aprovado depois de um cancelamento gera alerta ao administrador.
+- **Cartão sem dados sensíveis no servidor.** O formulário é o Card Payment Brick do Mercado Pago, e o
+  servidor recebe só um token.
+- **Ciclo de vida do pedido:** aguardando pagamento → pago → em separação → enviado (com rastreio) →
+  entregue, com cancelamento e estorno pelo painel.
+- **Modo demonstração** (`DEMO_MODE`): aviso em todas as páginas e pagamento simulado quando não há
+  credenciais do gateway.
+- **Front-end sem framework:** CSS e JS próprios, sem etapa de build. É mobile first, tem tema escuro
+  automático e cuida de acessibilidade (link de pular para o conteúdo, rótulos ARIA, foco visível).
+- **SEO:** dados estruturados (JSON-LD), sitemap, robots e URLs canônicas.
+- **66 testes automatizados** (`python manage.py test`).
+
+## Tecnologias
+
+| Camada | Uso |
 |---|---|
-| **Vitrine** `/` `/perfumes/` | Home, busca, filtros (marca, público, concentração, volume, preço, estoque), ordenação, paginação, página do produto, SEO (JSON-LD, sitemap, robots) |
-| **Carrinho** `/carrinho/` | Guardado na sessão, limitado ao estoque, revalidado a cada acesso |
-| **Conta** `/conta/` | Cadastro (CPF validado), login por e-mail, recuperação de senha, dados, endereços (CEP preenche sozinho via ViaCEP), histórico de pedidos |
-| **Checkout** `/checkout/` | Endereço → frete (cotado na hora) → forma de pagamento. O frete é recalculado no servidor ao criar o pedido |
-| **Pagamento** | Pix (QR + copia e cola), boleto, cartão (Card Payment Brick: os dados do cartão não passam pelo seu servidor). Confirmação por webhook com assinatura validada, mais consulta de reforço |
-| **Pedidos** | Estoque reservado ao criar; devolvido ao cancelar/expirar. Estados: aguardando pagamento → pago → em separação → enviado → entregue |
-| **Painel** `/painel/` | Produtos (fotos, preço/estoque na listagem, alerta de estoque baixo), histórico de estoque, clientes, pedidos com ações: separar, enviar (com rastreio), entregar, consultar pagamento, cancelar com estorno |
-| **E-mails** | Pedido recebido, pagamento confirmado, pedido enviado, recuperação de senha, aviso ao administrador |
-| **Deploy** | Dockerfile + docker-compose (app, PostgreSQL, Caddy com HTTPS automático, rotina de expiração) |
+| Back-end | Python 3.13, Django 5.2 |
+| Banco | PostgreSQL (produção) e SQLite (desenvolvimento) |
+| Pagamento | Mercado Pago: Pix, boleto e cartão (Card Payment Brick), webhook |
+| Frete | Melhor Envio (API de cotação) |
+| Front-end | Templates do Django, CSS e JavaScript puros |
+| Infraestrutura | Docker Compose: Gunicorn, PostgreSQL e Caddy (HTTPS automático); PythonAnywhere na demonstração |
 
 ## Rodando no seu computador
 
@@ -23,72 +64,61 @@ pagamento (Mercado Pago: Pix, cartão e boleto), frete (Melhor Envio), painel ad
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env               # ajuste os valores
-python manage.py makemigrations customers catalog orders inventory
+cp .env.example .env               # Windows: copy .env.example .env
 python manage.py migrate
 python manage.py createsuperuser   # login por e-mail
 python manage.py runserver
 ```
 
 - Loja: http://localhost:8000/ · Painel: http://localhost:8000/painel/
-- Versione as pastas `migrations/` no Git. Rode `makemigrations` **antes** do primeiro `migrate` (o projeto usa usuário próprio).
-  Se você já tinha rodado as migrações das etapas anteriores, rode `python manage.py makemigrations` de novo: os campos novos do pedido entram numa migração 0002.
-- Em desenvolvimento, sem token do Melhor Envio, o frete usa valores de teste (PAC R$ 25 e SEDEX R$ 45) e os e-mails aparecem no terminal.
+- Sem credenciais, o projeto já funciona: o frete usa valores de teste, o pagamento é simulado
+  (`DEMO_MODE=True`) e os e-mails aparecem no terminal.
 - Testes: `python manage.py test`
 
-## Configurando as integrações
+## Configuração (`.env`)
 
-### Mercado Pago
-1. Crie uma aplicação em *Suas integrações* e copie a **Public Key** e o **Access Token** de **teste** para o `.env`.
-2. Em desenvolvimento use um túnel HTTPS (ex.: ngrok) e coloque a URL em `SITE_URL`.
-3. Em *Webhooks*, cadastre `https://SEU-DOMINIO/pagamentos/webhook/mercadopago/` com o evento **Pagamentos** e copie a **assinatura secreta** para `MERCADOPAGO_WEBHOOK_SECRET`. Sem o segredo, o webhook só funciona com `DEBUG=True`.
-4. Teste Pix, boleto e cartão com as contas e cartões de teste do Mercado Pago. Só depois troque para as credenciais de produção.
+| Variável | Para que serve |
+|---|---|
+| `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS` | Básico do Django |
+| `SITE_URL` | URL pública, usada nos e-mails e no webhook |
+| `DEMO_MODE` | Aviso de loja demonstrativa e pagamento simulado |
+| `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_PUBLIC_KEY`, `MERCADOPAGO_WEBHOOK_SECRET` | Pagamentos reais (use as credenciais de teste) |
+| `MELHOR_ENVIO_TOKEN`, `MELHOR_ENVIO_SANDBOX`, `STORE_ORIGIN_ZIP` | Frete em tempo real |
+| `SHIPPING_ALLOWED_SERVICES` | Serviços oferecidos (1 = PAC, 2 = SEDEX) |
+| `EXPIRE_ORDERS_ON_REQUEST` | Expira pedidos vencidos durante as visitas, para hospedagens sem cron |
+| `EMAIL_*` | SMTP em produção |
 
-### Melhor Envio
-1. Gere um token (sandbox para testar) e preencha `MELHOR_ENVIO_TOKEN`, `MELHOR_ENVIO_SANDBOX`, `MELHOR_ENVIO_CONTACT_EMAIL` e `STORE_ORIGIN_ZIP` (CEP de onde você envia).
-2. `SHIPPING_ALLOWED_SERVICES` define quais serviços aparecem (1 = PAC, 2 = SEDEX; confira os IDs no sandbox). `SHIPPING_HANDLING_DAYS` soma dias de separação ao prazo.
-3. Cadastre peso e medidas reais da embalagem em cada produto: o frete é calculado com elas.
-4. A etiqueta é comprada e impressa no painel do Melhor Envio; depois informe o código de rastreio no pedido (painel > Pedidos > marcar como enviado).
+### Mercado Pago (modo de teste)
+1. Em *Suas integrações*, crie uma aplicação e copie a **Public Key** e o **Access Token** de teste.
+2. O webhook precisa de uma URL pública com HTTPS (em desenvolvimento, use o ngrok). Coloque a URL em
+   `SITE_URL` e cadastre `https://SUA-URL/pagamentos/webhook/mercadopago/` com o evento **Pagamentos**.
+3. Copie a assinatura secreta para `MERCADOPAGO_WEBHOOK_SECRET`.
 
-### E-mail
-Em produção use SMTP (variáveis `EMAIL_*` no `.env`). Sem isso nenhum e-mail sai do servidor.
+### Melhor Envio (sandbox)
+Gere um token com a permissão `shipping-calculate`. Depois preencha `MELHOR_ENVIO_TOKEN` e o CEP de origem
+(`STORE_ORIGIN_ZIP`), e cadastre peso e medidas reais em cada produto.
 
-## Colocando no ar (Docker)
+## Deploy
 
+**Docker (VPS):**
 ```bash
-cp .env.example .env     # preencha SECRET_KEY, DOMAIN, POSTGRES_PASSWORD, SITE_URL (https), integrações
+cp .env.example .env     # SECRET_KEY, DOMAIN, POSTGRES_PASSWORD, SITE_URL (https), DJANGO_DEBUG=False
 docker compose up -d --build
 docker compose exec web python manage.py createsuperuser
 ```
+O Caddy emite o HTTPS sozinho, e o serviço `cron` roda `expire_orders` a cada 5 minutos.
 
-Aponte o DNS do domínio para o servidor (portas 80 e 443 abertas): o Caddy emite o HTTPS sozinho.
-O serviço `cron` roda `expire_orders` a cada 5 minutos (devolve o estoque de pedidos não pagos).
-
-Backup (rode todo dia, guarde fora do servidor):
-
-```bash
-docker compose exec -T db pg_dump -U perfumaria perfumaria | gzip > backup-$(date +%F).sql.gz
-docker run --rm -v loja-perfumes_media_data:/media -v "$PWD":/out alpine tar czf /out/media-$(date +%F).tgz -C /media .
-```
-
-## Antes de abrir para clientes (checklist)
-
-- [ ] Testou Pix, boleto e cartão (aprovado e recusado) com credenciais de teste, e o webhook chegando
-- [ ] Trocou para credenciais de produção do Mercado Pago e do Melhor Envio
-- [ ] `DJANGO_DEBUG=False`, `DJANGO_SECRET_KEY` única, `SITE_URL` com https, e-mail SMTP funcionando
-- [ ] Preencheu `STORE_LEGAL_NAME`, `STORE_CNPJ`, contato; **revisou com um advogado** as páginas de Termos, Privacidade e Trocas (são modelos genéricos)
-- [ ] Definiu com seu contador como emitir NF-e (a loja não emite nota fiscal)
-- [ ] Cadastrou peso/medidas de todos os produtos; fez um pedido real de ponta a ponta
-- [ ] Backup diário configurado e testado (restaurou uma vez)
-- [ ] Criou um usuário de painel só para você (não use o mesmo e-mail de cliente) com senha forte
+**PythonAnywhere (versão de demonstração):** web app com Python 3.13, virtualenv próprio, arquivos estáticos
+e fotos mapeados em `/static/` e `/media/`, *Force HTTPS* ligado e `EXPIRE_ORDERS_ON_REQUEST=True`, já que o
+plano gratuito não tem tarefas agendadas.
 
 ## Limitações conhecidas
 
-- Não emite nota fiscal e não compra etiqueta de frete automaticamente.
+- Não emite nota fiscal e não compra a etiqueta de frete automaticamente.
 - Ajustar o estoque no painel enquanto um cliente fecha um pedido do mesmo produto pode sobrescrever a reserva.
-- A busca diferencia acentos (em PostgreSQL dá para ativar a extensão `unaccent`).
-- Não há bloqueio de tentativas de login: use o Cloudflare (ou similar) na frente do site e considere `django-axes`.
-- Fotos são servidas no tamanho original; gerar miniaturas é uma melhoria futura.
+- A busca diferencia acentos (no PostgreSQL, dá para ativar a extensão `unaccent`).
+- Não há bloqueio de tentativas de login (sugestão: `django-axes` ou Cloudflare).
+- As fotos são servidas no tamanho original, sem miniaturas.
 
 ## Estrutura
 
@@ -99,7 +129,7 @@ apps/inventory/    histórico de movimentação de estoque
 apps/customers/    clientes, endereços, conta
 apps/cart/         carrinho em sessão
 apps/orders/       pedidos, regras de estado, checkout, e-mails
-apps/payments/     Mercado Pago (cliente, serviços, webhook)
+apps/payments/     Mercado Pago (cliente, serviços, webhook) e pagamento simulado
 apps/shipping/     Melhor Envio (cotação)
 templates/ static/ visual (CSS e JS próprios, sem build)
 deploy/            Caddyfile
