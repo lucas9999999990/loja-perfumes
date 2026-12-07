@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /painel/
+Disallow: /conta/
+Disallow: /carrinho/
+Disallow: /checkout/
+Disallow: /pedidos/
+
+Sitemap: {{ request.scheme }}://{{ request.get_host }}/sitemap.xml

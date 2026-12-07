@@ -1,0 +1,10 @@
+Olá, {{ customer.first_name|default:"cliente" }}!
+
+Recebemos o seu pedido {{ order.code }} no valor de R$ {{ order.total }}.
+{% if order.status == "pending_payment" %}
+Ele está aguardando o pagamento. Para pagar ou acompanhar, acesse:
+{{ order_url }}
+
+Pedidos sem pagamento dentro do prazo são cancelados automaticamente.{% endif %}
+
+Obrigado por comprar na {{ store_name }}!

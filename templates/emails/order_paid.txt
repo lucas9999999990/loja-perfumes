@@ -1,0 +1,9 @@
+Olá, {{ customer.first_name|default:"cliente" }}!
+
+Recebemos o pagamento do pedido {{ order.code }} (R$ {{ order.total }}).
+Já vamos separar os seus perfumes para envio{% if order.shipping_days %} (prazo estimado de entrega: {{ order.shipping_days }} dias úteis após a postagem){% endif %}.
+
+Acompanhe o pedido em:
+{{ order_url }}
+
+Obrigado por comprar na {{ store_name }}!

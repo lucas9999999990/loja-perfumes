@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static store_tags %}
+{% block title %}Finalizar compra | {{ STORE_NAME }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="container">
+  <h1 class="page-title">Finalizar compra</h1>
+  <form method="post" class="checkout" id="checkout-form" data-shipping-url="{% url 'orders:shipping_options' %}" data-subtotal="{{ subtotal }}">
+    {% csrf_token %}
+    <div>
+      <section class="step">
+        <h2>1. Endereço de entrega</h2>
+        {% for a in addresses %}
+        <label class="choice">
+          <input type="radio" name="address" value="{{ a.pk }}" {% if forloop.first %}checked{% endif %} required>
+          <span><strong>{{ a.recipient }}</strong>{% if a.label %} · {{ a.label }}{% endif %}
+            <small>{{ a.street }}, {{ a.number }}{% if a.complement %} – {{ a.complement }}{% endif %} · {{ a.neighborhood }} · {{ a.city }}/{{ a.state }} · CEP {{ a.zip_code }}</small></span>
+        </label>
+        {% endfor %}
+        <p><a href="{% url 'customers:address_add' %}?next={% url 'orders:checkout' %}">+ Adicionar outro endereço</a></p>
+      </section>
+
+      <section class="step">
+        <h2>2. Entrega</h2>
+        <div id="shipping-options" aria-live="polite"><p class="muted">Calculando frete…</p></div>
+      </section>
+
+      <section class="step">
+        <h2>3. Pagamento</h2>
+        {% for value, label, hint in payment_choices %}
+        <label class="choice">
+          <input type="radio" name="payment_method" value="{{ value }}" {% if forloop.first %}checked{% endif %} required>
+          <span>{{ label }}<small>{{ hint }}</small></span>
+        </label>
+        {% endfor %}
+      </section>
+    </div>
+
+    <aside class="summary">
+      <h2>Resumo do pedido</h2>
+      <ul class="summary__items">
+        {% for line in lines %}<li class="muted">{{ line.quantity }}× {{ line.product.name }} ({{ line.product.volume_ml }} ml)</li>{% endfor %}
+      </ul>
+      <dl class="summary__rows">
+        <div><dt>Subtotal</dt><dd>{{ subtotal|brl }}</dd></div>
+        <div><dt>Frete</dt><dd id="summary-shipping" class="muted">escolha a entrega</dd></div>
+        <div class="summary__total"><dt>Total</dt><dd id="summary-total">{{ subtotal|brl }}</dd></div>
+      </dl>
+      <button type="submit" class="btn btn--block" id="checkout-submit" disabled>Ir para o pagamento</button>
+      <p class="muted center" style="margin-top:10px;font-size:.85rem">Você confirma o pagamento na próxima tela.</p>
+    </aside>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/checkout.js' %}" defer></script>{% endblock %}

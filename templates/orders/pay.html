@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load static store_tags %}
+{% block title %}Pagamento do pedido {{ order.code }} | {{ STORE_NAME }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block head_extra %}{% if method == "credit_card" and card_ready %}<script src="https://sdk.mercadopago.com/js/v2"></script>{% endif %}{% endblock %}
+{% block content %}
+<div class="container narrow pay">
+  <h1 class="page-title">Pagamento</h1>
+  <p>Pedido <strong>{{ order.code }}</strong> · Total <strong>{{ order.total|brl }}</strong></p>
+
+  {% if method == "pix" %}
+  <section class="card-box stack">
+    {% if order.payment_data.qr_code %}
+      <h2>Pague com Pix</h2>
+      <p>Abra o app do seu banco, escolha <strong>Pix → Ler QR Code</strong> ou use o código copia e cola.</p>
+      {% if order.payment_data.qr_code_base64 %}<img class="pay__qr" src="data:image/png;base64,{{ order.payment_data.qr_code_base64 }}" alt="QR Code do Pix" width="240" height="240">{% endif %}
+      <textarea class="pay__code" id="copy-source" rows="4" readonly>{{ order.payment_data.qr_code }}</textarea>
+      <p><button type="button" class="btn" data-copy="#copy-source">Copiar código Pix</button></p>
+      <p class="muted">Válido até {{ order.payment_data.expires_at }}.</p>
+      <p class="pay__wait" id="pay-wait" role="status">Aguardando a confirmação do pagamento…</p>
+    {% else %}
+      <h2>Pix</h2>
+      <p>Ainda não geramos o código Pix deste pedido.</p>
+      <form method="post" action="{% url 'orders:start_payment' order.code 'pix' %}">{% csrf_token %}<button class="btn" type="submit">Gerar Pix</button></form>
+    {% endif %}
+  </section>
+
+  {% elif method == "boleto" %}
+  <section class="card-box stack">
+    {% if order.payment_data.boleto_url %}
+      <h2>Boleto bancário</h2>
+      <p><a class="btn" href="{{ order.payment_data.boleto_url }}" target="_blank" rel="noopener">Abrir boleto</a></p>
+      {% if order.payment_data.barcode %}
+        <textarea class="pay__code" id="copy-source" rows="2" readonly>{{ order.payment_data.barcode }}</textarea>
+        <p><button type="button" class="btn btn--ghost" data-copy="#copy-source">Copiar código de barras</button></p>
+      {% endif %}
+      <p class="muted">Vencimento: {{ order.payment_data.expires_at }}. O pedido é liberado após a compensação, em até 3 dias úteis.</p>
+      <p class="pay__wait" id="pay-wait" role="status">Aguardando a confirmação do pagamento…</p>
+    {% else %}
+      <h2>Boleto</h2>
+      <p>Ainda não geramos o boleto deste pedido.</p>
+      <form method="post" action="{% url 'orders:start_payment' order.code 'boleto' %}">{% csrf_token %}<button class="btn" type="submit">Gerar boleto</button></form>
+    {% endif %}
+  </section>
+
+  {% else %}
+  <section class="card-box">
+    <h2>Cartão de crédito</h2>
+    {% if last_error %}<div class="alert alert--error" role="alert">{{ last_error }}</div>{% endif %}
+    {% if card_ready %}
+      <div id="card-brick"></div>
+      <p class="alert alert--error" id="card-error" role="alert" hidden></p>
+    {% else %}
+      <p class="alert alert--warning">Pagamento com cartão indisponível no momento.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <form method="post" action="{% url 'orders:cancel' order.code %}" class="center" style="margin-top:20px">
+    {% csrf_token %}<button type="submit" class="linklike">Cancelar este pedido</button>
+  </form>
+</div>
+{{ pay_config|json_script:"pay-config" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/pay.js' %}" defer></script>{% endblock %}

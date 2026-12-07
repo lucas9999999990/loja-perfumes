@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load store_tags %}
+{% block title %}Minha conta | {{ STORE_NAME }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="container">
+  <h1 class="page-title">Minha conta</h1>
+  <div class="account">
+    <aside class="card-box stack">
+      <div>
+        <p><strong>{{ user.get_full_name|default:user.email }}</strong></p>
+        <p class="muted">{{ user.email }}</p>
+        {% if user.phone %}<p class="muted">{{ user.phone }}</p>{% endif %}
+        {% if user.cpf %}<p class="muted">CPF •••.•••.•••-{{ user.cpf|slice:"-2:" }}</p>{% endif %}
+      </div>
+      <p><a href="{% url 'customers:profile' %}">Editar meus dados</a></p>
+      <p><a href="{% url 'customers:address_list' %}">Meus endereços</a></p>
+    </aside>
+
+    <section class="card-box">
+      <h2>Meus pedidos</h2>
+      {% if orders %}
+      <div style="overflow-x:auto">
+      <table class="orders">
+        <thead><tr><th>Pedido</th><th>Data</th><th>Status</th><th>Total</th></tr></thead>
+        <tbody>
+        {% for o in orders %}
+          <tr>
+            <td><a href="{% url 'orders:detail' o.code %}">{{ o.code }}</a></td>
+            <td>{{ o.created_at|date:"d/m/Y" }}</td>
+            <td><span class="status status--{{ o.status }}">{{ o.get_status_display }}</span></td>
+            <td>{{ o.total|brl }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+      {% else %}
+      <p class="muted">Você ainda não fez nenhum pedido.</p>
+      <p><a class="btn" href="{% url 'catalog:product_list' %}">Ver perfumes</a></p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

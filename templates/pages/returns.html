@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Trocas e devoluções | {{ STORE_NAME }}{% endblock %}
+{% block content %}
+{# MODELO GENÉRICO: revise com um advogado antes de publicar. #}
+<div class="container legal">
+  <h1 class="page-title">Trocas e devoluções</h1>
+  <h2>Direito de arrependimento</h2>
+  <p>Como a compra é feita pela internet, você pode desistir em até 7 dias corridos após o recebimento (art. 49 do Código de Defesa do Consumidor), com reembolso integral, incluindo o frete. Para isso, o produto deve estar lacrado, sem uso e na embalagem original.</p>
+  <h2>Produto com defeito ou diferente do pedido</h2>
+  <p>Se o perfume chegar danificado, vazando ou diferente do que você comprou, avise em até 7 dias após o recebimento, com fotos, para providenciarmos a troca ou o reembolso.</p>
+  <h2>Como solicitar</h2>
+  <p>{% if STORE_CONTACT_EMAIL %}Escreva para {{ STORE_CONTACT_EMAIL }}{% if STORE_WHATSAPP %} ou chame no WhatsApp {{ STORE_WHATSAPP }}{% endif %}, informando o número do pedido.{% else %}Entre em contato pelo canal de atendimento informado no rodapé, com o número do pedido.{% endif %}</p>
+  <h2>Reembolso</h2>
+  <p>O reembolso é feito pela mesma forma de pagamento usada na compra, após o recebimento e a conferência do produto devolvido.</p>
+</div>
+{% endblock %}

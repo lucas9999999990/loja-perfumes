@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Criar conta | {{ STORE_NAME }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="auth card-box" style="max-width:560px">
+    <h1>Criar conta</h1>
+    <form method="post" class="form" style="max-width:none">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% include "partials/_form.html" %}
+      <p class="muted help">Veja os <a href="{% url 'catalog:terms' %}" target="_blank" rel="noopener">Termos de uso</a> e a <a href="{% url 'catalog:privacy' %}" target="_blank" rel="noopener">Política de privacidade</a>.</p>
+      <button type="submit" class="btn btn--block">Criar conta</button>
+    </form>
+    <p class="center muted">Já tem conta? <a href="{% url 'customers:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Entrar</a></p>
+  </div>
+</div>
+{% endblock %}

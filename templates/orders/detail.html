@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load store_tags %}
+{% block title %}Pedido {{ order.code }} | {{ STORE_NAME }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="container narrow">
+  <nav class="crumbs" aria-label="Você está em"><a href="{% url 'customers:account' %}">Minha conta</a><span aria-hidden="true">/</span><span>Pedido {{ order.code }}</span></nav>
+  <h1 class="page-title">Pedido {{ order.code }}</h1>
+  <p><span class="status status--{{ order.status }}">{{ order.get_status_display }}</span> <span class="muted">· feito em {{ order.created_at|date:"d/m/Y H:i" }}</span></p>
+
+  {% if order.status == "pending_payment" %}
+  <div class="alert alert--warning">
+    Este pedido aguarda o pagamento. <a href="{% url 'orders:pay' order.code %}"><strong>Pagar agora</strong></a>
+  </div>
+  {% elif order.status == "paid" or order.status == "preparing" %}
+  <div class="alert alert--success">Pagamento confirmado. Estamos preparando o seu pedido.</div>
+  {% elif order.status == "shipped" %}
+  <div class="alert alert--success">Pedido enviado{% if order.tracking_code %}. Rastreio: <a href="https://melhorrastreio.com.br/rastreio/{{ order.tracking_code }}" target="_blank" rel="noopener">{{ order.tracking_code }}</a>{% endif %}.</div>
+  {% elif order.status == "expired" %}
+  <div class="alert alert--error">O prazo de pagamento terminou e o pedido foi cancelado. Você pode fazer um novo pedido.</div>
+  {% endif %}
+
+  <section class="card-box stack">
+    <h2>Itens</h2>
+    <table class="items-table">
+      <thead><tr><th>Produto</th><th>Qtd.</th><th>Subtotal</th></tr></thead>
+      <tbody>
+      {% for item in items %}<tr><td>{{ item.product_name }}</td><td>{{ item.quantity }}</td><td>{{ item.subtotal|brl }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    <dl class="summary__rows">
+      <div><dt>Subtotal</dt><dd>{{ order.subtotal|brl }}</dd></div>
+      <div><dt>Frete ({{ order.shipping_service }})</dt><dd>{{ order.shipping_cost|brl }}</dd></div>
+      <div class="summary__total"><dt>Total</dt><dd>{{ order.total|brl }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="card-box stack" style="margin-top:16px">
+    <h2>Entrega</h2>
+    <p>{{ order.ship_recipient }}<br>{{ order.ship_street }}, {{ order.ship_number }}{% if order.ship_complement %} – {{ order.ship_complement }}{% endif %}<br>{{ order.ship_neighborhood }} · {{ order.ship_city }}/{{ order.ship_state }} · CEP {{ order.ship_zip_code }}</p>
+    {% if order.shipping_days %}<p class="muted">Prazo estimado: {{ order.shipping_days }} dias úteis, contados a partir da confirmação do pagamento.</p>{% endif %}
+    {% if order.payment_method %}<p class="muted">Pagamento: {{ order.get_payment_method_display }}</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

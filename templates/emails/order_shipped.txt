@@ -1,0 +1,9 @@
+Olá, {{ customer.first_name|default:"cliente" }}!
+
+O seu pedido {{ order.code }} foi enviado por {{ order.shipping_service }}.
+Código de rastreio: {{ order.tracking_code }}
+
+Acompanhe em: https://melhorrastreio.com.br/rastreio/{{ order.tracking_code }}
+Detalhes do pedido: {{ order_url }}
+
+Obrigado por comprar na {{ store_name }}!

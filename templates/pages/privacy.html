@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Política de privacidade | {{ STORE_NAME }}{% endblock %}
+{% block content %}
+{# MODELO GENÉRICO: revise com um advogado antes de publicar. #}
+<div class="container legal">
+  <h1 class="page-title">Política de privacidade</h1>
+  <p class="muted">Última atualização: {% now "d/m/Y" %}</p>
+  <p>Esta política explica como {% if STORE_LEGAL_NAME %}{{ STORE_LEGAL_NAME }}{% else %}{{ STORE_NAME }}{% endif %} ("nós") trata os dados pessoais de quem usa esta loja, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
+  <h2>Quais dados coletamos</h2>
+  <ul>
+    <li>Cadastro: nome, e-mail, CPF, telefone e senha (guardada de forma criptografada).</li>
+    <li>Entrega: endereços informados por você.</li>
+    <li>Pedidos: itens comprados, valores, forma de pagamento e situação do pagamento. Dados completos de cartão não passam pelos nossos servidores: são tratados diretamente pelo Mercado Pago.</li>
+    <li>Navegação: cookies necessários para manter sua sessão e seu carrinho.</li>
+  </ul>
+  <h2>Para que usamos</h2>
+  <ul>
+    <li>Processar e entregar seus pedidos e emitir documentos fiscais.</li>
+    <li>Enviar e-mails sobre seus pedidos e sobre a sua conta.</li>
+    <li>Prevenir fraudes e cumprir obrigações legais.</li>
+  </ul>
+  <h2>Com quem compartilhamos</h2>
+  <p>Somente o necessário para concluir a compra: Mercado Pago (pagamento), Melhor Envio e transportadoras como os Correios (frete e entrega) e provedores de e-mail e hospedagem. Não vendemos seus dados.</p>
+  <h2>Seus direitos</h2>
+  <p>Você pode pedir acesso, correção, exclusão, portabilidade e informações sobre o tratamento dos seus dados, além de revogar consentimentos. Alguns dados precisam ser mantidos pelo prazo exigido em lei (por exemplo, fiscais).</p>
+  <h2>Contato</h2>
+  <p>{% if STORE_CONTACT_EMAIL %}Escreva para {{ STORE_CONTACT_EMAIL }}.{% else %}Utilize o canal de atendimento informado no rodapé da loja.{% endif %}</p>
+</div>
+{% endblock %}

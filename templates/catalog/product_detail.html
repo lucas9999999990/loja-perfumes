@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load store_tags %}
+{% block title %}{{ product.brand.name }} {{ product.name }} {{ product.volume_ml }}ml | {{ STORE_NAME }}{% endblock %}
+{% block meta_description %}{{ product.brand.name }} {{ product.name }}, {{ product.get_concentration_display }} {{ product.volume_ml }}ml. {{ product.description|truncatechars:120 }}{% endblock %}
+{% block og_title %}{{ product.brand.name }} {{ product.name }} {{ product.volume_ml }}ml{% endblock %}
+{% block og_description %}{{ product.get_concentration_display }} · {{ product.price|brl }}{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_image %}{% with img=product.cover_image %}{% if img %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ img.image.url }}">{% endif %}{% endwith %}{% endblock %}
+{% block head_extra %}<script type="application/ld+json">{{ jsonld }}</script>{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav class="crumbs" aria-label="Você está em">
+    <a href="{% url 'catalog:home' %}">Início</a><span aria-hidden="true">/</span>
+    <a href="{% url 'catalog:product_list' %}">Perfumes</a><span aria-hidden="true">/</span>
+    <a href="{% url 'catalog:product_list' %}?marca={{ product.brand.slug }}">{{ product.brand.name }}</a>
+  </nav>
+
+  <article class="detail">
+    <div class="gallery" data-gallery>
+      {% with images=product.images.all %}
+        <div class="gallery__main">
+          {% if images %}
+            <img id="gallery-main" src="{{ images.0.image.url }}" alt="{{ images.0.alt_text|default:product.name }}" width="800" height="800">
+          {% else %}
+            <span class="ph ph--big">{% include "catalog/partials/_placeholder.html" %}</span>
+          {% endif %}
+        </div>
+        {% if images|length > 1 %}
+        <ul class="gallery__thumbs">
+          {% for img in images %}
+          <li><a href="{{ img.image.url }}" data-gallery-thumb target="_blank" rel="noopener"><img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }} (foto {{ forloop.counter }})" loading="lazy" width="96" height="96"></a></li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    <div class="detail__info">
+      <p class="card__brand"><a href="{% url 'catalog:product_list' %}?marca={{ product.brand.slug }}">{{ product.brand.name }}</a></p>
+      <h1 class="detail__title">{{ product.name }}</h1>
+      <ul class="tags">
+        <li>{{ product.get_concentration_display }}</li>
+        <li>{{ product.get_gender_display }}</li>
+        <li>{{ product.volume_ml }} ml</li>
+      </ul>
+
+      <p class="detail__price">{{ product.price|brl }}</p>
+
+      {% if not product.in_stock %}
+        <p class="stock stock--out">Produto esgotado</p>
+      {% elif product.low_stock %}
+        <p class="stock stock--low">Últimas {{ product.stock }} unidade{{ product.stock|pluralize }}</p>
+      {% else %}
+        <p class="stock stock--ok">Disponível em estoque</p>
+      {% endif %}
+
+      <form class="buy" method="post" action="{% url 'cart:add' product.pk %}">
+        {% csrf_token %}
+        <div class="qty" data-qty data-max="{{ product.stock }}">
+          <button type="button" data-qty-minus aria-label="Diminuir quantidade">−</button>
+          <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" aria-label="Quantidade" {% if not product.in_stock %}disabled{% endif %}>
+          <button type="button" data-qty-plus aria-label="Aumentar quantidade">+</button>
+        </div>
+        <button type="submit" class="btn btn--block" {% if not product.in_stock %}disabled{% endif %}>{% if product.in_stock %}Adicionar ao carrinho{% else %}Indisponível{% endif %}</button>
+      </form>
+
+      {% if product.description %}
+      <section class="prose"><h2>Sobre o perfume</h2><p>{{ product.description|linebreaksbr }}</p></section>
+      {% endif %}
+      {% if product.olfactory_notes %}
+      <section class="prose"><h2>Notas olfativas</h2><p>{{ product.olfactory_notes|linebreaksbr }}</p></section>
+      {% endif %}
+
+      <section class="prose">
+        <h2>Ficha técnica</h2>
+        <dl class="specs">
+          <div><dt>Marca</dt><dd>{{ product.brand.name }}</dd></div>
+          <div><dt>Concentração</dt><dd>{{ product.get_concentration_display }}</dd></div>
+          <div><dt>Público</dt><dd>{{ product.get_gender_display }}</dd></div>
+          <div><dt>Volume</dt><dd>{{ product.volume_ml }} ml</dd></div>
+          <div><dt>Código (SKU)</dt><dd>{{ product.sku }}</dd></div>
+        </dl>
+      </section>
+    </div>
+  </article>
+
+  {% if related %}
+  <section class="section">
+    <div class="section__head"><h2>Você também pode gostar</h2></div>
+    <div class="grid">
+      {% for p in related %}{% include "catalog/partials/_product_card.html" %}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

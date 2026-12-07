@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Página não encontrada | {{ STORE_NAME }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="container empty">
+  <h1>Página não encontrada</h1>
+  <p class="muted">O endereço pode ter mudado ou o perfume não está mais disponível.</p>
+  <p><a class="btn" href="{% url 'catalog:product_list' %}">Ver todos os perfumes</a></p>
+</section>
+{% endblock %}

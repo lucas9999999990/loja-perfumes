@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Meus dados | {{ STORE_NAME }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="container">
+  <h1 class="page-title">Meus dados</h1>
+  <form method="post" class="form card-box">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% include "partials/_form.html" %}
+    <div><button type="submit" class="btn">Salvar</button> <a class="btn btn--ghost" href="{% url 'customers:account' %}">Cancelar</a></div>
+  </form>
+</div>
+{% endblock %}

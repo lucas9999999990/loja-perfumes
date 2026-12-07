@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load store_tags %}
+{% block title %}{% if filters.q %}Busca: {{ filters.q }}{% else %}Perfumes importados{% endif %}{% if page_obj.number > 1 %} (página {{ page_obj.number }}){% endif %} | {{ STORE_NAME }}{% endblock %}
+{% block robots %}{% if noindex %}<meta name="robots" content="noindex,follow">{% endif %}{% endblock %}
+{% block content %}
+<div class="container">
+  <nav class="crumbs" aria-label="Você está em"><a href="{% url 'catalog:home' %}">Início</a><span aria-hidden="true">/</span><span>Perfumes</span></nav>
+  <h1 class="page-title">{% if filters.q %}Resultados para “{{ filters.q }}”{% else %}Perfumes{% endif %}</h1>
+
+  <div class="toolbar">
+    <button type="button" class="btn btn--ghost filters-open" data-filters-open aria-controls="filters" aria-expanded="false">
+      Filtrar{% if chips %} ({{ chips|length }}){% endif %}
+    </button>
+    <p class="toolbar__count" aria-live="polite">{{ total }} produto{{ total|pluralize }}</p>
+    <label class="toolbar__sort">
+      <span class="sr-only">Ordenar por</span>
+      <select name="ordem" form="filters-form" data-autosubmit>
+        {% for key, label in sorts %}<option value="{{ key }}" {% if filters.ordem == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+
+  {% if chips %}
+  <ul class="chips" aria-label="Filtros ativos">
+    {% for c in chips %}<li><a href="{{ c.url }}" aria-label="Remover filtro {{ c.label }}">{{ c.label }} <span aria-hidden="true">×</span></a></li>{% endfor %}
+    <li><a class="chips__clear" href="{% url 'catalog:product_list' %}">Limpar tudo</a></li>
+  </ul>
+  {% endif %}
+
+  <div class="shop">
+    <div class="overlay" data-filters-close hidden></div>
+    <aside id="filters" class="filters" aria-label="Filtros">
+      <form id="filters-form" method="get" action="{% url 'catalog:product_list' %}">
+        <div class="filters__head">
+          <h2>Filtros</h2>
+          <button type="button" class="filters__close" data-filters-close aria-label="Fechar filtros">×</button>
+        </div>
+        <input type="hidden" name="q" value="{{ filters.q }}">
+
+        <fieldset>
+          <legend>Marca</legend>
+          {% for b in brands %}
+          <label class="check"><input type="checkbox" name="marca" value="{{ b.slug }}" {% if b.slug in selected.marca %}checked{% endif %}> {{ b.name }} <span class="muted">({{ b.n }})</span></label>
+          {% endfor %}
+        </fieldset>
+
+        <fieldset>
+          <legend>Público</legend>
+          {% for value, label in genders %}
+          <label class="check"><input type="checkbox" name="publico" value="{{ value }}" {% if value in selected.publico %}checked{% endif %}> {{ label }}</label>
+          {% endfor %}
+        </fieldset>
+
+        <fieldset>
+          <legend>Concentração</legend>
+          {% for value, label in concentrations %}
+          <label class="check"><input type="checkbox" name="concentracao" value="{{ value }}" {% if value in selected.concentracao %}checked{% endif %}> {{ label }}</label>
+          {% endfor %}
+        </fieldset>
+
+        <fieldset>
+          <legend>Volume</legend>
+          {% for v in volumes %}
+          <label class="check"><input type="checkbox" name="volume" value="{{ v }}" {% if v in selected.volume %}checked{% endif %}> {{ v }} ml</label>
+          {% endfor %}
+        </fieldset>
+
+        <fieldset>
+          <legend>Preço (R$)</legend>
+          <div class="price-range">
+            <label><span class="sr-only">Preço mínimo</span><input type="number" inputmode="decimal" name="preco_min" min="0" step="1" placeholder="Mín." value="{{ filters.preco_min|default_if_none:'' }}"></label>
+            <span aria-hidden="true">–</span>
+            <label><span class="sr-only">Preço máximo</span><input type="number" inputmode="decimal" name="preco_max" min="0" step="1" placeholder="Máx." value="{{ filters.preco_max|default_if_none:'' }}"></label>
+          </div>
+        </fieldset>
+
+        <label class="check check--solo"><input type="checkbox" name="disponivel" value="1" {% if filters.disponivel %}checked{% endif %}> Somente em estoque</label>
+
+        <div class="filters__actions">
+          <button type="submit" class="btn">Aplicar filtros</button>
+          <a class="btn btn--ghost" href="{% url 'catalog:product_list' %}">Limpar</a>
+        </div>
+      </form>
+    </aside>
+
+    <section aria-label="Resultados">
+      {% if products %}
+      <div class="grid grid--list">
+        {% for p in products %}{% include "catalog/partials/_product_card.html" %}{% endfor %}
+      </div>
+
+      {% if page_obj.has_other_pages %}
+      <nav class="pager" aria-label="Paginação">
+        {% if page_obj.has_previous %}<a class="pager__link" rel="prev" href="{% url_replace page=page_obj.previous_page_number %}">‹ Anterior</a>{% endif %}
+        <ul class="pager__pages">
+          {% for l in page_links %}
+            {% if l.ellipsis %}<li aria-hidden="true">…</li>
+            {% elif l.current %}<li><span class="pager__link is-current" aria-current="page">{{ l.n }}</span></li>
+            {% else %}<li><a class="pager__link" href="{% url_replace page=l.n %}">{{ l.n }}</a></li>{% endif %}
+          {% endfor %}
+        </ul>
+        {% if page_obj.has_next %}<a class="pager__link" rel="next" href="{% url_replace page=page_obj.next_page_number %}">Próxima ›</a>{% endif %}
+      </nav>
+      {% endif %}
+      {% else %}
+      <div class="empty">
+        <h2>Nenhum perfume encontrado</h2>
+        <p class="muted">Tente remover algum filtro ou buscar por outro nome.</p>
+        <p><a class="btn" href="{% url 'catalog:product_list' %}">Limpar filtros</a></p>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

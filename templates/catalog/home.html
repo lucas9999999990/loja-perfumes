@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="container hero__inner">
+    <p class="eyebrow">{{ STORE_TAGLINE }}</p>
+    <h1>Fragrâncias que contam a sua história</h1>
+    <p class="hero__lead">{{ STORE_DESCRIPTION }}</p>
+    <p><a class="btn btn--light" href="{% url 'catalog:product_list' %}">Ver todos os perfumes</a></p>
+  </div>
+</section>
+
+<section class="container perks" aria-label="Vantagens">
+  <div><strong>Envio para todo o Brasil</strong><span class="muted">Calculado pelo seu CEP</span></div>
+  <div><strong>Pix, cartão e boleto</strong><span class="muted">Escolha como pagar</span></div>
+  <div><strong>Compra segura</strong><span class="muted">Site protegido com HTTPS</span></div>
+</section>
+
+{% if latest %}
+<section class="container section">
+  <div class="section__head">
+    <h2>Novidades</h2>
+    <a href="{% url 'catalog:product_list' %}">Ver todos</a>
+  </div>
+  <div class="grid">
+    {% for p in latest %}{% include "catalog/partials/_product_card.html" %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if brands %}
+<section class="container section">
+  <div class="section__head"><h2>Marcas</h2></div>
+  <ul class="chips chips--big">
+    {% for b in brands %}
+      <li><a href="{% url 'catalog:product_list' %}?marca={{ b.slug }}">{{ b.name }} <span class="muted">({{ b.n }})</span></a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="container section">
+  <div class="section__head"><h2>Para quem você procura?</h2></div>
+  <ul class="chips chips--big">
+    {% for value, label in genders %}
+      <li><a href="{% url 'catalog:product_list' %}?publico={{ value }}">{{ label }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

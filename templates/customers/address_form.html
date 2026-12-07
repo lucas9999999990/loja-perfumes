@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ title }} | {{ STORE_NAME }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="container">
+  <h1 class="page-title">{{ title }}</h1>
+  <form method="post" class="form card-box" data-address-form>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% include "partials/_form.html" %}
+    <p class="help muted">Digite o CEP e preenchemos rua, bairro e cidade automaticamente.</p>
+    <div><button type="submit" class="btn">Salvar endereço</button> <a class="btn btn--ghost" href="{% url 'customers:address_list' %}">Cancelar</a></div>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/address.js' %}" defer></script>{% endblock %}

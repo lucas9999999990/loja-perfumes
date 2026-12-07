@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Termos de uso | {{ STORE_NAME }}{% endblock %}
+{% block content %}
+{# MODELO GENÉRICO: revise com um advogado antes de publicar. #}
+<div class="container legal">
+  <h1 class="page-title">Termos de uso</h1>
+  <p class="muted">Última atualização: {% now "d/m/Y" %}</p>
+  <h2>1. A loja</h2>
+  <p>Esta loja é operada por {% if STORE_LEGAL_NAME %}{{ STORE_LEGAL_NAME }}{% else %}{{ STORE_NAME }}{% endif %}{% if STORE_CNPJ %}, CNPJ {{ STORE_CNPJ }}{% endif %}. Ao criar uma conta ou fazer um pedido, você concorda com estes termos.</p>
+  <h2>2. Cadastro</h2>
+  <p>Você deve informar dados verdadeiros e manter a senha em sigilo. Contas com dados falsos podem ser bloqueadas.</p>
+  <h2>3. Preços e disponibilidade</h2>
+  <p>Os preços estão em reais e podem mudar sem aviso prévio; vale o valor exibido no fechamento do pedido. Os itens ficam reservados enquanto o pagamento está dentro do prazo (Pix e boleto têm validade). Pedidos não pagos no prazo são cancelados automaticamente e o estoque volta para venda.</p>
+  <h2>4. Pagamento</h2>
+  <p>O pagamento é processado pelo Mercado Pago (Pix, cartão de crédito e boleto). O pedido só é separado após a confirmação do pagamento.</p>
+  <h2>5. Entrega</h2>
+  <p>O frete e o prazo são calculados pelo CEP e informados antes da compra. O prazo conta a partir da confirmação do pagamento e inclui o tempo de separação e postagem.</p>
+  <h2>6. Trocas e devoluções</h2>
+  <p>Veja a página <a href="{% url 'catalog:returns' %}">Trocas e devoluções</a>.</p>
+  <h2>7. Privacidade</h2>
+  <p>O tratamento dos seus dados está descrito na <a href="{% url 'catalog:privacy' %}">Política de privacidade</a>.</p>
+</div>
+{% endblock %}

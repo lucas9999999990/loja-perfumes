@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Meus endereços | {{ STORE_NAME }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="container narrow">
+  <h1 class="page-title">Meus endereços</h1>
+  <div class="addr-list">
+    {% for a in addresses %}
+    <div class="addr {% if a.is_default %}addr--default{% endif %}">
+      <p><strong>{{ a.recipient }}</strong>{% if a.label %} · {{ a.label }}{% endif %}{% if a.is_default %} <span class="status">Principal</span>{% endif %}</p>
+      <p>{{ a.street }}, {{ a.number }}{% if a.complement %} – {{ a.complement }}{% endif %}</p>
+      <p>{{ a.neighborhood }} · {{ a.city }}/{{ a.state }} · CEP {{ a.zip_code }}</p>
+      <div class="addr__actions">
+        <a href="{% url 'customers:address_edit' a.pk %}">Editar</a>
+        <form method="post" action="{% url 'customers:address_delete' a.pk %}">{% csrf_token %}<button type="submit" class="linklike">Remover</button></form>
+      </div>
+    </div>
+    {% empty %}
+    <p class="muted">Você ainda não cadastrou endereços.</p>
+    {% endfor %}
+  </div>
+  <p style="margin-top:16px"><a class="btn" href="{% url 'customers:address_add' %}">Adicionar endereço</a></p>
+</div>
+{% endblock %}

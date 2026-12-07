@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load store_tags %}
+{% block title %}Carrinho | {{ STORE_NAME }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="container">
+  <h1 class="page-title">Carrinho</h1>
+
+  {% if lines %}
+  <div class="cart">
+    <ul class="cart__lines">
+      {% for line in lines %}
+      <li class="cart__line">
+        <a class="cart__img" href="{{ line.product.get_absolute_url }}">
+          {% with img=line.product.cover_image %}
+            {% if img %}<img src="{{ img.image.url }}" alt="" width="96" height="96" loading="lazy">{% else %}<span class="ph">{% include "catalog/partials/_placeholder.html" %}</span>{% endif %}
+          {% endwith %}
+        </a>
+        <div class="cart__info">
+          <p class="card__brand">{{ line.product.brand.name }}</p>
+          <p class="cart__name"><a href="{{ line.product.get_absolute_url }}">{{ line.product.name }}</a> <span class="muted">· {{ line.product.volume_ml }} ml</span></p>
+          <p class="muted">{{ line.product.price|brl }} cada</p>
+          {% if line.problem %}<p class="stock stock--out">{{ line.problem }}</p>{% endif %}
+          <div class="cart__actions">
+            <form method="post" action="{% url 'cart:update' line.product.pk %}" class="cart__qty">
+              {% csrf_token %}
+              <label class="sr-only" for="q{{ line.product.pk }}">Quantidade</label>
+              <input id="q{{ line.product.pk }}" type="number" name="quantity" min="1" max="{{ line.product.stock }}" value="{{ line.quantity }}">
+              <button type="submit" class="btn btn--ghost btn--sm">Atualizar</button>
+            </form>
+            <form method="post" action="{% url 'cart:remove' line.product.pk %}">
+              {% csrf_token %}<button type="submit" class="linklike">Remover</button>
+            </form>
+          </div>
+        </div>
+        <p class="cart__subtotal">{{ line.subtotal|brl }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+
+    <aside class="summary">
+      <h2>Resumo</h2>
+      <dl class="summary__rows">
+        <div><dt>Subtotal</dt><dd>{{ subtotal|brl }}</dd></div>
+        <div><dt>Frete</dt><dd class="muted">calculado no checkout</dd></div>
+      </dl>
+      {% if has_problems %}
+        <p class="stock stock--out">Ajuste os itens indicados para continuar.</p>
+        <button class="btn btn--block" disabled>Finalizar compra</button>
+      {% else %}
+        <a class="btn btn--block" href="{% url 'orders:checkout' %}">Finalizar compra</a>
+      {% endif %}
+      <p class="center"><a class="muted" href="{% url 'catalog:product_list' %}">Continuar comprando</a></p>
+    </aside>
+  </div>
+  {% else %}
+  <div class="empty">
+    <h2>Seu carrinho está vazio</h2>
+    <p class="muted">Explore o catálogo e encontre seu próximo perfume.</p>
+    <p><a class="btn" href="{% url 'catalog:product_list' %}">Ver perfumes</a></p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
